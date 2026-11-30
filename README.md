@@ -65,10 +65,4 @@ Dự án kiểm thử tự động độc lập cho hệ thống đặt bàn nh�
 1. **Tách 65 ca Q&A khỏi Pass/Fail chính:** Theo quy trình STLC 5 giai đoạn, 65 ca gắn mã `QA-01..QA-23` (chưa chốt BA) và các *Known Issues* (`BUG-N03`, `QA-10`) được phân vào rổ đối chiếu riêng trong báo cáo để không làm sai lệch chỉ số *Exit Criteria (`>= 90%`)* của 193 ca *Confirmed*.
 2. **Bảo vệ dữ liệu mẫu (`PRESERVE_DB_STATE=true`):** Các bước đọc, kiểm tra trùng lịch và validation gọi thẳng server thật; các bước tạo đơn/đăng ký thử nghiệm được chặn an toàn bằng `page.route` để giữ nguyên trạng dữ liệu mẫu.
 3. **Đọc Trace khi Fail để lập Defect Report:** Mở **Playwright HTML Report** → chọn ca Fail → mở **Trace** để lấy ảnh chụp DOM từng bước, HTTP Status & JSON Payload trong tab **Network** và log trong tab **Console**.
-4. **Đẩy lên Git Repository riêng:**
-   Thư mục này đã được khởi tạo một `.git` repository độc lập để tách hoàn toàn với mã nguồn web:
-   ```bash
-   git remote add origin <URL_REPO_KIEM_THU_MOI>
-   git branch -M main
-   git push -u origin main
    ```
