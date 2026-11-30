@@ -1,0 +1,35 @@
+{
+  "name": "legourmet-bistro-automation",
+  "version": "1.0.0",
+  "description": "Standalone Playwright + TypeScript + POM Automation Framework for Le Gourmet Bistro (258 Test Cases + 14 Live Demo Scenes)",
+  "private": true,
+  "scripts": {
+    "runner": "node runner/server.mjs",
+    "test": "playwright test tests/01-register.spec.ts tests/02-login.spec.ts tests/03-booking-3steps.spec.ts tests/04-conflict-concurrency.spec.ts tests/05-lookup-cancel.spec.ts",
+    "test:all": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:reg": "playwright test tests/01-register.spec.ts",
+    "test:log": "playwright test tests/02-login.spec.ts",
+    "test:bkg": "playwright test tests/03-booking-3steps.spec.ts",
+    "test:cnf": "playwright test tests/04-conflict-concurrency.spec.ts",
+    "test:mgt": "playwright test tests/05-lookup-cancel.spec.ts",
+    "test:demo": "playwright test tests/06-live-demo.spec.ts",
+    "test:demo:core": "playwright test tests/07-demo-selected.spec.ts",
+    "test:demo:headed": "playwright test tests/07-demo-selected.spec.ts --headed --workers=1",
+    "test:mobile": "playwright test --project=mobile-375x812",
+    "report": "playwright show-report",
+    "allure:generate": "allure generate allure-results --clean -o allure-report",
+    "allure:open": "allure open allure-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.14.0",
+    "allure-commandline": "^2.33.0",
+    "allure-js-commons": "^3.2.1",
+    "allure-playwright": "^3.2.1",
+    "dotenv": "^16.5.0",
+    "typescript": "^5.8.2"
+  }
+}

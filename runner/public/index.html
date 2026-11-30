@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Gourmet Bistro — Playwright STLC Tester Runner</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --terminal: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 24px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--indigo);
+      color: #fff;
+      border-color: var(--indigo);
+    }
+    .main {
+      padding: 20px 0 40px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .sut-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .sut-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 280px;
+    }
+    input[type="text"], select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+      border-color: var(--indigo);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--indigo-hover); }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-rose {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid #a7f3d0; }
+    .pill-err { background: var(--rose-bg); color: var(--rose); border: 1px solid #fecdd3; }
+    .pill-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+    .pill-info { background: #eef2ff; color: var(--indigo); border: 1px solid #c7d2fe; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .mod-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+    .log-box {
+      background: var(--terminal);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      height: 230px;
+      overflow-y: auto;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .hidden { display: none !important; }
+    .notice {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .guide-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--indigo);
+    }
+    .guide-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .guide-box li { margin-bottom: 6px; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Le Gourmet Bistro — Playwright STLC Runner (TypeScript)</h1>
+        <p>Dự án kiểm thử độc lập (tách Git Repo riêng) • 258 Test Cases + Demo Chọn Lọc • Tách 65 ca Q&amp;A</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('runner', this)">1. Thực thi &amp; Exit Criteria</button>
+        <button class="tab-btn" onclick="switchTab('catalog', this)">2. Danh mục 258 Ca &amp; Q&amp;A</button>
+        <button class="tab-btn" onclick="switchTab('guide', this)">3. Kiến thức STLC &amp; Playwright</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- TAB 1: RUNNER -->
+    <section id="tab-runner">
+      <!-- SUT Connection & Tools -->
+      <div class="card">
+        <div class="sut-bar">
+          <div class="sut-inputs">
+            <label for="baseUrlInput" style="font-size:13px;font-weight:700;">Website Đích (BASE_URL):</label>
+            <input id="baseUrlInput" type="text" value="http://localhost:3000" style="min-width:250px;" />
+            <button class="btn" onclick="checkTargetHealth()">Kiểm tra kết nối Web</button>
+            <span id="healthBadge" class="pill pill-warn">Đang kiểm tra...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="preserveDbCheckbox" type="checkbox" checked />
+              <span>Giữ nguyên DB mẫu (<code>PRESERVE_DB_STATE</code>)</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="btnDemoCore" class="btn btn-emerald" onclick="startRun('demo-core')">▶ Chạy Demo Chọn Lọc (7 kịch bản)</button>
+            <button id="btnFull258" class="btn btn-primary" onclick="startRun('full-258')">▶ Chạy Full 258 Ca (5 Phân hệ)</button>
+            <button id="btnConfirmed" class="btn" onclick="startRun('confirmed-only')">Chạy 193 Ca Đã Chốt (Confirmed)</button>
+            <button id="btnQaOnly" class="btn" onclick="startRun('qa-only')">Chạy Riêng 65 Ca Q&amp;A</button>
+            <button id="btnDemo14" class="btn" onclick="startRun('demo-14')">Live Demo 14 Cảnh</button>
+            <button id="btnStop" class="btn btn-rose hidden" onclick="stopRun()">■ Dừng chạy</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn" onclick="openUiMode()">Playwright UI Mode</button>
+            <a id="htmlReportLink" class="btn" href="/playwright-report/" target="_blank">Playwright HTML Report</a>
+            <button class="btn" onclick="generateAllure()">Allure Report</button>
+          </div>
+        </div>
+        <div id="toolNotice" class="notice hidden"></div>
+      </div>
+
+      <!-- 5 Module Cards -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:14px;">Chạy nhanh theo từng phân hệ (5 Phân hệ = 258 Test Cases)</strong>
+          <span id="runStatusPill" class="pill pill-info">Sẵn sàng</span>
+        </div>
+        <div id="moduleCards" class="grid-5"></div>
+      </div>
+
+      <!-- STLC Exit Criteria Split -->
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;border-left:4px solid var(--emerald);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;">1. Confirmed Baseline (Yêu cầu đã chốt — 193 ca)</strong>
+            <span id="exitDecisionPill" class="pill pill-info">CHƯA CHẠY</span>
+          </div>
+          <div class="kpi-value mono" id="confirmedRate">--%</div>
+          <div style="font-size:13px;color:var(--muted);" id="confirmedStats">
+            Chạy bộ kiểm thử để tính Pass Rate sạch (không lẫn 65 ca Q&amp;A chưa chốt). Ngưỡng Go/No-Go: &ge; 90%.
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;border-left:4px solid var(--amber);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;">2. Q&amp;A Pending &amp; Known Gaps (Tách riêng — 65 ca)</strong>
+            <span class="pill pill-warn">SPECIFICATION GAP</span>
+          </div>
+          <div class="kpi-value mono" id="qaRate">--%</div>
+          <div style="font-size:13px;color:var(--muted);" id="qaStats">
+            65 ca phụ thuộc câu hỏi QA-01..QA-23 &amp; Known Bugs (như BUG-N03, QA-10) được tách riêng để đối chiếu BA/Dev.
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Terminal Logs -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14px;">Nhật ký thực thi trực tiếp (Playwright Console)</strong>
+          <span class="mono" style="font-size:12px;color:var(--muted);" id="lastRunInfo">Chưa có phiên chạy</span>
+        </div>
+        <div id="logBox" class="log-box mono">Nhấn "Chạy Demo Chọn Lọc (7 kịch bản)" hoặc "Chạy Full 258 Ca" để bắt đầu...</div>
+      </div>
+
+      <!-- Executed Results Table -->
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <strong style="font-size:14px;">Chi tiết kết quả lần chạy gần nhất</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="resultFilter" onchange="renderResultsTable()">
+              <option value="all">Tất cả kết quả</option>
+              <option value="failed">Chỉ ca Fail / Timeout</option>
+              <option value="confirmed">Chỉ nhóm Confirmed</option>
+              <option value="qa-pending">Chỉ nhóm Q&amp;A Pending (65 ca)</option>
+              <option value="known-bug">Chỉ nhóm Known Bug</option>
+              <option value="demo">Chỉ kịch bản Demo</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã TC / Demo</th>
+                <th>Phân hệ &amp; Viewpoint</th>
+                <th>Nhóm STLC</th>
+                <th>Q&amp;A / Bug</th>
+                <th>Trạng thái</th>
+                <th>Thời gian</th>
+                <th>Ghi chú / Lỗi</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có dữ liệu chạy.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CATALOG -->
+    <section id="tab-catalog" class="hidden">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <strong style="font-size:15px;">Danh mục 258 Test Case &amp; Phân loại 65 Ca Q&amp;A</strong>
+            <div style="font-size:12px;color:var(--muted);">193 ca Confirmed + 65 ca phụ thuộc Q&amp;A (QA-01..QA-23)</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="catalogSearch" type="text" placeholder="Tìm mã TC, tiêu đề, QA-xx..." oninput="renderCatalogTable()" />
+            <select id="catalogModuleFilter" onchange="renderCatalogTable()">
+              <option value="ALL">Tất cả 5 phân hệ (258)</option>
+              <option value="REG">REG — Đăng ký (52)</option>
+              <option value="LOG">LOG — Đăng nhập (33)</option>
+              <option value="BKG">BKG — Đặt bàn 3 bước (117)</option>
+              <option value="CNF">CNF — Chống trùng lịch (17)</option>
+              <option value="MGT">MGT — Tra cứu &amp; Hủy (39)</option>
+            </select>
+            <select id="catalogBucketFilter" onchange="renderCatalogTable()">
+              <option value="ALL">Cả Confirmed &amp; Q&amp;A</option>
+              <option value="CONFIRMED">Chỉ Confirmed (193)</option>
+              <option value="QA">Chỉ Q&amp;A Pending (65)</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã TC</th>
+                <th>Tiêu đề &amp; Kết quả mong đợi</th>
+                <th>Yêu cầu / Viewpoint</th>
+                <th>Kỹ thuật</th>
+                <th>Ưu tiên</th>
+                <th>Phân loại STLC</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GUIDE & STLC KNOWLEDGE -->
+    <section id="tab-guide" class="hidden">
+      <div class="guide-grid">
+        <div class="card guide-box">
+          <h3>1. Kiến thức STLC 5 Giai Đoạn áp dụng</h3>
+          <ul>
+            <li><strong>Giai đoạn 1 (Static Testing &amp; Q&amp;A):</strong> Kiểm tra đặc tả SRS trước khi viết code; 23 điểm chưa rõ được đánh mã <code>QA-01..QA-23</code> ảnh hưởng tới <strong>65 test case</strong>.</li>
+            <li><strong>Giai đoạn 2 (Test Design Hộp đen):</strong> Phân vùng tương đương (EP: 134 ca), Giá trị biên (BVA: 77 ca), Chuyển trạng thái FSM (12 ca), Bảo mật (15 ca) và RTM phủ 100% <code>FR-MEM / FR-UNREG / FR-SYS</code>.</li>
+            <li><strong>Giai đoạn 3 (Thực thi kết hợp):</strong> Bấm tay (Manual) kiểm tra UI/responsive/trải nghiệm; dùng Playwright tự động cho biên thời gian, mất mạng, Race Condition 8 luồng (Mutex) và tấn công API payload.</li>
+            <li><strong>Giai đoạn 4 &amp; 5 (Defect &amp; Exit Criteria):</strong> Tách riêng <strong>193 ca Confirmed</strong> để chấm Go/No-Go (&ge; 90%) và tách <strong>65 ca Q&amp;A / Known Bugs</strong> làm bằng chứng giải trình BA/Dev.</li>
+          </ul>
+        </div>
+
+        <div class="card guide-box">
+          <h3>2. Vì sao tách Web &amp; Test (Không khởi động đồng thời)?</h3>
+          <ul>
+            <li><strong>Website (cổng 3000 hoặc URL Staging)</strong> là đối tượng kiểm thử (SUT). Bộ <strong>Playwright Runner (cổng 4100)</strong> là công cụ kiểm thử đứng ngoài độc lập.</li>
+            <li>Tester có thể bật Runner mọi lúc và nhập bất kỳ <code>BASE_URL</code> nào (Local, Staging, Production) mà không chạm vào mã nguồn React/Express của đội Dev.</li>
+            <li><strong>Lưu ý:</strong> Tại thời điểm bấm <em>Chạy Test</em>, website tại <code>BASE_URL</code> phải đang hoạt động (kiểm tra bằng nút <em>Kiểm tra kết nối Web</em>).</li>
+          </ul>
+        </div>
+
+        <div class="card guide-box">
+          <h3>3. Khi nào dùng Demo Chọn Lọc vs Chạy Full 258 Ca?</h3>
+          <ul>
+            <li><strong>Demo Chọn Lọc (7 kịch bản, ~45 giây):</strong> Dùng khi thuyết trình khóa luận trước hội đồng — chạy mượt biên mật khẩu 5/6 ký tự, lỗi mất mạng <code>BUG-N03</code>, đặt bàn 3 bước, chặn trùng lịch <code>409</code>, tra cứu/hủy 120 phút, bảo mật API và sai lệch JWT <code>QA-10</code>.</li>
+            <li><strong>Full Regression (258 ca):</strong> Dùng trước khi nộp báo cáo hoặc sau mỗi bản sửa lỗi để xuất đầy đủ số liệu RTM, Playwright HTML Report và Allure Report.</li>
+          </ul>
+        </div>
+
+        <div class="card guide-box">
+          <h3>4. Kiến thức Playwright TypeScript &amp; Bảo vệ DB</h3>
+          <ul>
+            <li><strong>Page Object Model (POM):</strong> Tách locator và hành vi thành các lớp <code>NavbarPage</code>, <code>AuthModalPage</code>, <code>BookingWizardPage</code>, <code>LookupCancelPage</code>.</li>
+            <li><strong>Chế độ giữ nguyên DB (<code>PRESERVE_DB_STATE=true</code>):</strong> Mọi thao tác đọc, kiểm tra trùng lịch và validation đi thẳng vào server thật; các thao tác ghi đơn/tạo user thử nghiệm được chặn ở tầng mạng <code>page.route</code> để không làm bẩn dữ liệu gốc.</li>
+            <li><strong><code>page.clock</code> &amp; <code>setOffline</code>:</strong> Giả lập đồng hồ GMT+7 để test chính xác biên 119/120/121 phút và test mất mạng tức thì mà không cần chờ thời gian thật.</li>
+          </ul>
+        </div>
+
+        <div class="card guide-box">
+          <h3>5. Đọc Trace Viewer &amp; Allure để lập Defect Report</h3>
+          <ul>
+            <li>Mỗi khi một ca bị Fail, Playwright tự động giữ lại <strong>Trace (trace.zip)</strong>, <strong>Screenshot</strong> và <strong>Video</strong>.</li>
+            <li>Mở <strong>Playwright HTML Report</strong> &rarr; bấm vào ca lỗi &rarr; mở <strong>Trace</strong> để xem từng cú click, ảnh chụp DOM trước/sau, tab <strong>Network</strong> (HTTP status code &amp; JSON payload) và tab <strong>Console</strong> — lấy thẳng làm <em>Steps to Reproduce + Evidence</em> trong Defect Report.</li>
+            <li>Để mở giao diện tua từng bước trên máy cá nhân: <code>npm run test:ui</code>. Để xuất Allure Report (cần Java JRE): <code>npm run allure:generate &amp;&amp; npm run allure:open</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card guide-box">
+          <h3>6. Quy trình tách Repo Git độc lập (Khóa luận)</h3>
+          <ul>
+            <li>Thư mục <code>legourmet-bistro-automation/</code> có <code>.git</code> riêng hoàn toàn và đã được loại trừ khỏi <code>.gitignore</code> của repo Website gốc.</li>
+            <li>Sinh viên có thể đẩy riêng repo kiểm thử lên GitHub bằng lệnh chuẩn trong thư mục này:<br/>
+              <code>git remote add origin &lt;url-repo-test-moi&gt;</code><br/>
+              <code>git push -u origin main</code>
+            </li>
+            <li>Nhờ vậy mã nguồn kiểm thử (POM, 258 specs, STLC reporter, Runner UI) hoàn toàn tách biệt, không trùng lặp với repo sản phẩm.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let catalogMeta = null;
+    let latestSummary = null;
+    let pollTimer = null;
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      ['runner', 'catalog', 'guide'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+      });
+    }
+
+    async function checkTargetHealth() {
+      const url = document.getElementById('baseUrlInput').value.trim();
+      const badge = document.getElementById('healthBadge');
+      badge.className = 'pill pill-warn';
+      badge.textContent = 'Đang kiểm tra...';
+      try {
+        const r = await fetch('/api/runner/target-health?url=' + encodeURIComponent(url));
+        const d = await r.json();
+        if (d.reachable) {
+          badge.className = 'pill pill-ok';
+          badge.textContent = `Web đang chạy (${d.latencyMs}ms)`;
+        } else {
+          badge.className = 'pill pill-err';
+          badge.textContent = 'Web chưa phản hồi tại ' + d.url;
+        }
+      } catch {
+        badge.className = 'pill pill-err';
+        badge.textContent = 'Lỗi kiểm tra kết nối';
+      }
+    }
+
+    async function loadMeta() {
+      const r = await fetch('/api/runner/meta');
+      catalogMeta = await r.json();
+      renderModuleCards();
+      renderCatalogTable();
+    }
+
+    function renderModuleCards() {
+      if (!catalogMeta) return;
+      const el = document.getElementById('moduleCards');
+      const targetMap = { REG: 'reg', LOG: 'log', BKG: 'bkg', CNF: 'cnf', MGT: 'mgt' };
+      el.innerHTML = catalogMeta.modules.map(m => {
+        const modStats = latestSummary?.byModule?.[m.code];
+        const statHtml = modStats && modStats.total > 0
+          ? `<div class="mono" style="font-size:12px;">Pass: <strong style="color:var(--emerald)">${modStats.passed}</strong> | Fail: <strong style="color:var(--rose)">${modStats.failed}</strong> | Skip: ${modStats.skipped}</div>`
+          : `<div style="font-size:12px;color:var(--muted);">Chưa chạy lượt này</div>`;
+        return `
+          <div class="mod-card">
+            <div>
+              <div style="font-weight:700;font-size:13px;">${m.label}</div>
+              <div class="mono" style="font-size:12px;color:var(--muted);margin-top:4px;">
+                Tổng: <strong>${m.total}</strong> ca (${m.confirmedCount} chốt • ${m.qaCount} Q&amp;A)
+              </div>
+              <div style="margin-top:6px;">${statHtml}</div>
+            </div>
+            <button class="btn" onclick="startRun('${targetMap[m.code]}')">▶ Chạy phân hệ ${m.code}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadSummary() {
+      const r = await fetch('/api/runner/summary');
+      const d = await r.json();
+      if (!d.exists) return;
+      latestSummary = d;
+
+      const cb = d.confirmedBaseline || {};
+      const qa = d.qaPending || {};
+      document.getElementById('confirmedRate').textContent = (cb.passed + cb.failed) > 0 ? `${cb.passRate}%` : '--%';
+      document.getElementById('confirmedStats').innerHTML =
+        `Tổng đã chạy: <strong>${cb.total || 0}</strong> | Pass: <strong style="color:var(--emerald)">${cb.passed || 0}</strong> | Fail: <strong style="color:var(--rose)">${cb.failed || 0}</strong> | Skip (DB Guard): ${cb.skipped || 0}`;
+
+      const exitPill = document.getElementById('exitDecisionPill');
+      if (cb.exitDecision === 'GO') {
+        exitPill.className = 'pill pill-ok';
+        exitPill.textContent = 'ĐẠT NGƯỠNG GO (≥ 90%)';
+      } else if (cb.exitDecision === 'NO-GO') {
+        exitPill.className = 'pill pill-err';
+        exitPill.textContent = 'NO-GO (< 90%)';
+      } else {
+        exitPill.className = 'pill pill-info';
+        exitPill.textContent = 'CHỜ ĐỦ CA CONFIRMED';
+      }
+
+      document.getElementById('qaRate').textContent = `${qa.total || 0} ca`;
+      document.getElementById('qaStats').innerHTML =
+        `Đạt theo giả định: <strong>${qa.passed || 0}</strong> | Sai lệch/Cần chốt BA: <strong style="color:var(--amber)">${qa.failed || 0}</strong> | Known Bugs: <strong>${d.knownIssues?.total || 0}</strong>`;
+
+      document.getElementById('lastRunInfo').textContent =
+        `Lần chạy: ${new Date(d.generatedAt).toLocaleString('vi-VN')} • Thời lượng: ${(d.durationMs / 1000).toFixed(1)}s • Tổng đã chạy: ${d.totalExecuted} ca`;
+
+      renderModuleCards();
+      renderResultsTable();
+    }
+
+    function renderResultsTable() {
+      const tbody = document.getElementById('resultsTableBody');
+      if (!latestSummary || !latestSummary.cases || latestSummary.cases.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có dữ liệu chạy.</td></tr>';
+        return;
+      }
+      const filter = document.getElementById('resultFilter').value;
+      const items = latestSummary.cases.filter(c => {
+        if (filter === 'failed') return c.status === 'failed' || c.status === 'timedOut';
+        if (filter === 'confirmed') return c.bucket === 'confirmed';
+        if (filter === 'qa-pending') return c.bucket === 'qa-pending';
+        if (filter === 'known-bug') return c.bucket === 'known-bug';
+        if (filter === 'demo') return c.bucket === 'demo';
+        return true;
+      });
+      if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Không có kết quả khớp bộ lọc.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(c => {
+        const statusCls = c.status === 'passed' ? 'pill-ok' : (c.status === 'skipped' ? 'pill-warn' : 'pill-err');
+        const bucketLabel = c.bucket === 'qa-pending' ? 'Q&A Pending' : c.bucket === 'known-bug' ? 'Known Bug' : c.bucket === 'demo' ? 'Demo' : 'Confirmed';
+        const bucketCls = c.bucket === 'qa-pending' ? 'pill-warn' : c.bucket === 'known-bug' ? 'pill-err' : 'pill-info';
+        const qaBug = [ ...(c.qaIds || []), ...(c.knownBugId ? [c.knownBugId] : []) ].join(', ') || '—';
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;">${escapeHtml(c.id)}</td>
+            <td><div style="font-weight:600;">${escapeHtml(c.title)}</div><div class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(c.module)} • ${escapeHtml(c.viewpointId)}</div></td>
+            <td><span class="pill ${bucketCls}">${bucketLabel}</span></td>
+            <td class="mono" style="font-size:12px;">${escapeHtml(qaBug)}</td>
+            <td><span class="pill ${statusCls}">${escapeHtml(c.status.toUpperCase())}</span></td>
+            <td class="mono">${c.durationMs}ms</td>
+            <td style="font-size:12px;color:var(--rose);max-width:260px;">${escapeHtml(c.errorMessage || '')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCatalogTable() {
+      if (!catalogMeta) return;
+      const q = (document.getElementById('catalogSearch').value || '').toLowerCase().trim();
+      const mod = document.getElementById('catalogModuleFilter').value;
+      const bucket = document.getElementById('catalogBucketFilter').value;
+      const filtered = catalogMeta.cases.filter(c => {
+        if (mod !== 'ALL' && c.module !== mod) return false;
+        const isQa = c.qaIds && c.qaIds.length > 0;
+        if (bucket === 'CONFIRMED' && isQa) return false;
+        if (bucket === 'QA' && !isQa) return false;
+        if (q) {
+          const hay = `${c.id} ${c.title} ${c.viewpointId} ${(c.qaIds || []).join(' ')} ${c.knownBugId || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('catalogTableBody').innerHTML = filtered.map(c => {
+        const isQa = c.qaIds && c.qaIds.length > 0;
+        const badge = isQa
+          ? `<span class="pill pill-warn">Q&amp;A (${c.qaIds.join(', ')})</span>`
+          : (c.knownBugId ? `<span class="pill pill-err">${escapeHtml(c.knownBugId)}</span>` : `<span class="pill pill-ok">Confirmed</span>`);
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;white-space:nowrap;">${escapeHtml(c.id)}</td>
+            <td><div style="font-weight:600;">${escapeHtml(c.title)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(c.expectedResult)}</div></td>
+            <td class="mono" style="font-size:12px;">${escapeHtml(c.refRequirement)}<br/>${escapeHtml(c.viewpointId)}</td>
+            <td>${escapeHtml(c.technique)}</td>
+            <td>${escapeHtml(c.priority)}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function startRun(target) {
+      const baseUrl = document.getElementById('baseUrlInput').value.trim();
+      const preserveDbState = document.getElementById('preserveDbCheckbox').checked;
+      hideNotice();
+      const r = await fetch('/api/runner/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target, baseUrl, preserveDbState }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        showNotice(d.error || 'Không thể khởi động phiên chạy.');
+        return;
+      }
+      pollStatus();
+    }
+
+    async function stopRun() {
+      await fetch('/api/runner/stop', { method: 'POST' });
+      pollStatus();
+    }
+
+    async function openUiMode() {
+      const r = await fetch('/api/runner/open-ui', { method: 'POST' });
+      const d = await r.json();
+      showNotice(d.message);
+    }
+
+    async function generateAllure() {
+      const r = await fetch('/api/runner/generate-allure', { method: 'POST' });
+      const d = await r.json();
+      if (d.generated && d.url) {
+        window.open(d.url, '_blank');
+      } else {
+        showNotice(d.message || 'Không thể mở Allure Report.');
+      }
+    }
+
+    function showNotice(msg) {
+      const el = document.getElementById('toolNotice');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function hideNotice() {
+      document.getElementById('toolNotice').classList.add('hidden');
+    }
+
+    async function pollStatus() {
+      const r = await fetch('/api/runner/status');
+      const st = await r.json();
+      const isRunning = st.status === 'running';
+      document.getElementById('btnStop').classList.toggle('hidden', !isRunning);
+      ['btnDemoCore', 'btnFull258', 'btnConfirmed', 'btnQaOnly', 'btnDemo14'].forEach(id => {
+        document.getElementById(id).disabled = isRunning;
+      });
+      const pill = document.getElementById('runStatusPill');
+      if (isRunning) {
+        pill.className = 'pill pill-warn';
+        pill.textContent = `Đang chạy: ${st.activeTarget}...`;
+      } else if (st.exitCode === 0) {
+        pill.className = 'pill pill-ok';
+        pill.textContent = `Hoàn tất (${st.activeTarget || 'Xong'})`;
+      } else if (st.exitCode !== null) {
+        pill.className = 'pill pill-err';
+        pill.textContent = `Kết thúc có ca Fail (${st.activeTarget})`;
+      } else {
+        pill.className = 'pill pill-info';
+        pill.textContent = 'Sẵn sàng';
+      }
+
+      if (st.logs && st.logs.length > 0) {
+        const box = document.getElementById('logBox');
+        box.textContent = st.logs.join('\n');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      if (isRunning) {
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(pollStatus, 1200);
+      } else {
+        loadSummary();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    (async function init() {
+      await Promise.all([loadMeta(), checkTargetHealth(), pollStatus()]);
+    })();
+  </script>
+</body>
+</html>
